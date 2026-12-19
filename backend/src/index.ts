@@ -47,4 +47,4 @@ if (!process.env.VERCEL) {
   process.on("SIGTERM", () => shutdown("SIGTERM"));
 }
 
-export default app;
+export = app;
