@@ -116,12 +116,8 @@ router.post(
       ipAddress: req.ip,
     });
 
-    res.clearCookie(env.cookieName, {
-      httpOnly: true,
-      secure: env.cookieSecure,
-      sameSite: "lax",
-      path: "/",
-    });
+    const { maxAge: _maxAge, ...clearOpts } = getSessionCookieOptions();
+    res.clearCookie(env.cookieName, clearOpts);
 
     return res.json({ success: true, data: { message: "Logged out successfully" } });
   })

@@ -24,16 +24,28 @@ export function createApp() {
 
   app.set("trust proxy", 1);
 
+  const allowedOrigins = env.corsOrigin
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
+
   app.use(helmet());
   app.use(
     cors({
-      origin: env.corsOrigin.split(",").map((o) => o.trim()),
+      origin: allowedOrigins,
       credentials: true,
     })
   );
   app.use(express.json({ limit: "5mb" }));
   app.use(cookieParser());
   app.use(csrfOriginCheck);
+
+  app.get("/", (_req, res) => {
+    return res.json({
+      success: true,
+      data: { service: "AutoSpare Inventory API", health: "/api/health" },
+    });
+  });
 
   app.get("/api/health", async (_req, res) => {
     try {

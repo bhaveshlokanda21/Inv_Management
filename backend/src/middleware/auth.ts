@@ -33,7 +33,7 @@ export function getSessionCookieOptions() {
   return {
     httpOnly: true,
     secure: env.cookieSecure,
-    sameSite: "lax" as const,
+    sameSite: env.cookieSameSite,
     path: "/",
     maxAge: env.sessionTtlHours * 60 * 60 * 1000,
   };
