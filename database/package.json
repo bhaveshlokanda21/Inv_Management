@@ -1,0 +1,25 @@
+{
+  "name": "@autospare/database",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "generate": "prisma generate --schema=./prisma/schema.prisma",
+    "migrate:dev": "node ./scripts/with-env.mjs npx prisma migrate dev --schema=./prisma/schema.prisma",
+    "migrate:deploy": "node ./scripts/with-env.mjs npx prisma migrate deploy --schema=./prisma/schema.prisma",
+    "migrate:reset": "node ./scripts/with-env.mjs npx prisma migrate reset --schema=./prisma/schema.prisma",
+    "seed": "tsx ./prisma/seed.ts",
+    "bootstrap": "tsx ./prisma/bootstrap.ts",
+    "clean-reset": "tsx ./prisma/bootstrap.ts --clean",
+    "studio": "node ./scripts/with-env.mjs npx prisma studio --schema=./prisma/schema.prisma",
+    "build": "npm run generate"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3"
+  },
+  "devDependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "prisma": "^6.19.3",
+    "tsx": "^4.19.3"
+  }
+}

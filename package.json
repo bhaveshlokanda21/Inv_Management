@@ -1,0 +1,30 @@
+{
+  "name": "autospare-inventory-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "database",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c blue,green \"npm --workspace=backend run dev\" \"npm --workspace=frontend run dev\"",
+    "dev:backend": "npm --workspace=backend run dev",
+    "dev:frontend": "npm --workspace=frontend run dev",
+    "build": "npm --workspace=database run build && npm --workspace=backend run build && npm --workspace=frontend run build",
+    "db:generate": "npm --workspace=database run generate",
+    "db:migrate": "npm --workspace=database run migrate:dev",
+    "db:deploy": "npm --workspace=database run migrate:deploy",
+    "db:seed": "npm --workspace=database run seed",
+    "db:bootstrap": "npm --workspace=database run bootstrap",
+    "db:clean-reset": "npm --workspace=database run clean-reset",
+    "test": "npm --workspace=backend run test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "dependencies": {
+    "@neon/config": "^1.18.1",
+    "@neon/env": "^2.1.30"
+  }
+}
