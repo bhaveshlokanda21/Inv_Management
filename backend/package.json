@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "tsx watch src/index.ts",
+    "postinstall": "node -e \"if (process.env.VERCEL || process.env.CI) require('child_process').execSync('npm run prisma:generate', {stdio:'inherit'})\"",
     "prisma:generate": "prisma generate --schema=../database/prisma/schema.prisma",
     "build": "tsc",
     "vercel-build": "npm run prisma:generate && npm run build",

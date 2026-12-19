@@ -101,14 +101,9 @@ export function csrfOriginCheck(req: Request, _res: Response, next: NextFunction
     return next();
   }
 
-  const allowedOrigins = env.corsOrigin
-    .split(",")
-    .map((o) => o.trim())
-    .filter(Boolean);
-
   const origin = req.headers.origin;
   if (origin) {
-    if (!allowedOrigins.includes(origin)) {
+    if (!env.allowedOrigins.includes(origin)) {
       return next(new ForbiddenError("Cross-origin request blocked by CSRF policy"));
     }
     return next();
@@ -118,7 +113,7 @@ export function csrfOriginCheck(req: Request, _res: Response, next: NextFunction
   if (referer) {
     try {
       const refOrigin = new URL(referer).origin;
-      if (!allowedOrigins.includes(refOrigin)) {
+      if (!env.allowedOrigins.includes(refOrigin)) {
         return next(new ForbiddenError("Cross-origin referer blocked by CSRF policy"));
       }
     } catch {

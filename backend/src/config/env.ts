@@ -22,12 +22,19 @@ const cookieSameSite: SameSiteMode =
 const cookieSecure =
   process.env.COOKIE_SECURE === "true" || cookieSameSite === "none";
 
+const corsOrigin = process.env.CORS_ORIGIN || "http://localhost:3000";
+const allowedOrigins = corsOrigin
+  .split(",")
+  .map((o) => o.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
 export const env = {
   nodeEnv: process.env.NODE_ENV || "development",
   isProduction,
   port: Number(process.env.PORT || 4000),
   databaseUrl: process.env.DATABASE_URL || "",
-  corsOrigin: process.env.CORS_ORIGIN || "http://localhost:3000",
+  corsOrigin,
+  allowedOrigins,
   sessionSecret: process.env.SESSION_SECRET || "dev-only-session-secret-change-in-production",
   cookieName: process.env.COOKIE_NAME || "autospare_session",
   cookieSecure,

@@ -24,15 +24,14 @@ export function createApp() {
 
   app.set("trust proxy", 1);
 
-  const allowedOrigins = env.corsOrigin
-    .split(",")
-    .map((o) => o.trim())
-    .filter(Boolean);
-
-  app.use(helmet());
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: "cross-origin" },
+    })
+  );
   app.use(
     cors({
-      origin: allowedOrigins,
+      origin: env.allowedOrigins,
       credentials: true,
     })
   );
