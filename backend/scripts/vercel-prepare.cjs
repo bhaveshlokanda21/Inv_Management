@@ -24,12 +24,12 @@ const rootPrismaDot = path.join(rootDir, "node_modules", ".prisma");
 const localPrismaDot = path.join(backendDir, "node_modules", ".prisma");
 if (fs.existsSync(rootPrismaDot)) {
   fs.mkdirSync(path.dirname(localPrismaDot), { recursive: true });
-  fs.cpSync(rootPrismaDot, localPrismaDot, { recursive: true, force: true });
+  fs.cpSync(rootPrismaDot, localPrismaDot, { recursive: true, force: true, dereference: true });
 }
 
 const rootPrismaClient = path.join(rootDir, "node_modules", "@prisma", "client");
 const localPrismaClient = path.join(backendDir, "node_modules", "@prisma", "client");
 if (fs.existsSync(rootPrismaClient)) {
   fs.mkdirSync(path.dirname(localPrismaClient), { recursive: true });
-  fs.cpSync(rootPrismaClient, localPrismaClient, { recursive: true, force: true });
+  fs.cpSync(rootPrismaClient, localPrismaClient, { recursive: true, force: true, dereference: true });
 }
