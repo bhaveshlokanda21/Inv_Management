@@ -22,9 +22,3 @@ if (!process.env.VERCEL) {
 }
 
 export default app;
-
-// Ensure CommonJS require() compatibility on Vercel when compiled with tsc
-if (typeof module !== "undefined" && module.exports) {
-  module.exports = app;
-  module.exports.default = app;
-}

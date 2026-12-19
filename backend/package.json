@@ -2,16 +2,16 @@
   "name": "@autospare/backend",
   "version": "1.0.0",
   "private": true,
-  "main": "src/index.ts",
+  "main": "dist/index.js",
   "prisma": {
     "schema": "../database/prisma/schema.prisma"
   },
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "postinstall": "node -e \"if (process.env.VERCEL || process.env.CI) require('child_process').execSync('npm run prisma:generate', {stdio:'inherit'})\"",
+    "postinstall": "node ./scripts/vercel-prepare.cjs",
     "prisma:generate": "prisma generate --schema=../database/prisma/schema.prisma",
-    "build": "node -e \"if (process.env.VERCEL || process.env.CI) require('child_process').execSync('npm run prisma:generate', {stdio:'inherit'})\" && tsc",
-    "vercel-build": "npm run prisma:generate && tsc",
+    "build": "node ./scripts/vercel-prepare.cjs && tsc",
+    "vercel-build": "npm run prisma:generate && node ./scripts/vercel-prepare.cjs && tsc",
     "start": "node dist/index.js",
     "test": "vitest run"
   },
