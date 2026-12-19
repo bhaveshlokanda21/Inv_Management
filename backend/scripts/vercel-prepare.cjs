@@ -54,4 +54,9 @@ if (shouldBundle) {
   // Satisfy Vercel static-build output directory check when framework is set to null.
   const publicDir = path.join(backendDir, "public");
   fs.mkdirSync(publicDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(publicDir, "robots.txt"),
+    "User-agent: *\nDisallow: /\n",
+    "utf8"
+  );
 }
