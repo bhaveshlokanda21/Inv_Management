@@ -3,7 +3,7 @@ import { NextFunction, Request, Response } from "express";
 import { Role } from "@prisma/client";
 import { env } from "../config/env";
 import { prisma } from "../db/prisma";
-import { ForbiddenError, UnauthorizedError } from "../utils/errors";
+import { AppError, ForbiddenError, UnauthorizedError } from "../utils/errors";
 
 export interface AuthenticatedUser {
   id: string;
@@ -26,6 +26,13 @@ export function generateSessionToken(): string {
 }
 
 export function hashSessionToken(token: string): string {
+  if (env.isProduction && !env.hasSessionSecret) {
+    throw new AppError(
+      "Server configuration error: SESSION_SECRET is not configured",
+      503,
+      "CONFIG_ERROR"
+    );
+  }
   return crypto.createHmac("sha256", env.sessionSecret).update(token).digest("hex");
 }
 

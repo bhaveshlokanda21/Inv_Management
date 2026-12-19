@@ -13,7 +13,7 @@ import {
 import { validateBody } from "../../middleware/validate";
 import { logAudit } from "../../services/audit.service";
 import { asyncHandler } from "../../utils/asyncHandler";
-import { BadRequestError, UnauthorizedError } from "../../utils/errors";
+import { AppError, BadRequestError, UnauthorizedError } from "../../utils/errors";
 
 const router = Router();
 
@@ -46,6 +46,13 @@ router.post(
   loginLimiter,
   validateBody(loginSchema),
   asyncHandler(async (req, res) => {
+    if (env.isProduction && !env.hasSessionSecret) {
+      throw new AppError(
+        "Server configuration error: SESSION_SECRET is not configured",
+        503,
+        "CONFIG_ERROR"
+      );
+    }
     const { email, password } = req.body as z.infer<typeof loginSchema>;
     const normalizedEmail = email.toLowerCase();
 

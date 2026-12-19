@@ -42,15 +42,29 @@ export function createApp() {
   app.get("/", (_req, res) => {
     return res.json({
       success: true,
-      data: { service: "AutoSpare Inventory API", health: "/api/health" },
+      data: {
+        service: "AutoSpare Inventory API",
+        health: "/api/health",
+        configured: env.missingProdEnv.length === 0,
+      },
     });
   });
 
   app.get("/api/health", async (_req, res) => {
+    if (env.missingProdEnv.length > 0) {
+      return res.status(503).json({
+        success: false,
+        error: {
+          code: "CONFIG_ERROR",
+          message: `Missing required production environment variable(s): ${env.missingProdEnv.join(", ")}`,
+        },
+      });
+    }
     try {
       await prisma.$queryRaw`SELECT 1`;
       return res.json({ success: true, data: { status: "ok", database: "connected" } });
-    } catch {
+    } catch (err) {
+      console.error("Health check database error:", err);
       return res.status(503).json({
         success: false,
         error: { code: "DB_UNAVAILABLE", message: "Database connection failed" },
