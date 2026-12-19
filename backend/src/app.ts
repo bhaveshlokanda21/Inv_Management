@@ -64,10 +64,15 @@ export function createApp() {
       await prisma.$queryRaw`SELECT 1`;
       return res.json({ success: true, data: { status: "ok", database: "connected" } });
     } catch (err) {
-      console.error("Health check database error:", err);
+      const rawMsg = err instanceof Error ? err.message : "Database connection failed";
+      const safeMsg = rawMsg.replace(/postgresql:\/\/[^@\s]+@/gi, "postgresql://***@");
+      console.error("Health check database error:", safeMsg);
       return res.status(503).json({
         success: false,
-        error: { code: "DB_UNAVAILABLE", message: "Database connection failed" },
+        error: {
+          code: "DB_UNAVAILABLE",
+          message: safeMsg.slice(0, 300),
+        },
       });
     }
   });
