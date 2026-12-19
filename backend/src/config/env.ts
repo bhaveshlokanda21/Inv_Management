@@ -22,7 +22,8 @@ const cookieSameSite: SameSiteMode =
 const cookieSecure =
   process.env.COOKIE_SECURE === "true" || cookieSameSite === "none";
 
-const corsOrigin = process.env.CORS_ORIGIN || "http://localhost:3000";
+const corsOrigin =
+  process.env.CORS_ORIGIN || "http://localhost:3000,http://127.0.0.1:3000";
 const allowedOrigins = corsOrigin
   .split(",")
   .map((o) => o.trim().replace(/\/+$/, ""))
