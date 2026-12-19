@@ -1,12 +1,10 @@
 import express from "express";
 import type { Express } from "express";
-import { env } from "./config/env";
-import { prisma } from "./db/prisma";
 
 let app: Express;
 try {
-  // Load app routes dynamically so any module-init error (e.g. missing Prisma client)
-  // surfaces cleanly in logs and JSON diagnostics instead of opaque FUNCTION_INVOCATION_FAILED.
+  // Load app dynamically so any module-init failure (e.g. @prisma/client bundling)
+  // returns a sanitized JSON diagnostic instead of opaque FUNCTION_INVOCATION_FAILED.
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { createApp } = require("./app") as typeof import("./app");
   app = createApp();
@@ -28,6 +26,11 @@ try {
 }
 
 if (!process.env.VERCEL) {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { env } = require("./config/env") as typeof import("./config/env");
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { prisma } = require("./db/prisma") as typeof import("./db/prisma");
+
   const server = app.listen(env.port, () => {
     console.log(`AutoSpare Backend API running on http://localhost:${env.port}`);
   });
@@ -44,4 +47,4 @@ if (!process.env.VERCEL) {
   process.on("SIGTERM", () => shutdown("SIGTERM"));
 }
 
-export = app;
+export default app;
