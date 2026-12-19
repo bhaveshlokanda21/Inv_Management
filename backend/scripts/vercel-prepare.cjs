@@ -50,4 +50,8 @@ if (shouldBundle) {
     external: ["@prisma/client", ".prisma/client"],
     sourcemap: true,
   });
+
+  // Satisfy Vercel static-build output directory check when framework is set to null.
+  const publicDir = path.join(backendDir, "public");
+  fs.mkdirSync(publicDir, { recursive: true });
 }
