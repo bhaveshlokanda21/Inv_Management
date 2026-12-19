@@ -18,8 +18,8 @@ if (fs.existsSync(schemaPath)) {
 }
 
 // In npm workspace monorepos, Prisma Client is hoisted to root node_modules/.prisma.
-// Copy .prisma and @prisma/client into backend/node_modules when missing so Vercel
-// Root Directory = backend always traces and bundles the Linux query engine binary.
+// Copy .prisma and @prisma/client into backend/node_modules so Vercel Root Directory = backend
+// bundles the Linux query engine binary cleanly.
 const rootPrismaDot = path.join(rootDir, "node_modules", ".prisma");
 const localPrismaDot = path.join(backendDir, "node_modules", ".prisma");
 if (fs.existsSync(rootPrismaDot)) {
@@ -32,4 +32,22 @@ const localPrismaClient = path.join(backendDir, "node_modules", "@prisma", "clie
 if (fs.existsSync(rootPrismaClient)) {
   fs.mkdirSync(path.dirname(localPrismaClient), { recursive: true });
   fs.cpSync(rootPrismaClient, localPrismaClient, { recursive: true, force: true, dereference: true });
+}
+
+const shouldBundle = process.argv.includes("--bundle");
+if (shouldBundle) {
+  // Typecheck and bundle backend/src/index.ts into a self-contained CJS bundle (dist/index.js),
+  // leaving only @prisma/client external so hoisted workspace dependencies never fail on Vercel.
+  execSync("npx tsc --noEmit", { cwd: backendDir, stdio: "inherit" });
+  const esbuild = require("esbuild");
+  esbuild.buildSync({
+    entryPoints: [path.join(backendDir, "src", "index.ts")],
+    bundle: true,
+    platform: "node",
+    target: "node20",
+    format: "cjs",
+    outfile: path.join(backendDir, "dist", "index.js"),
+    external: ["@prisma/client", ".prisma/client"],
+    sourcemap: true,
+  });
 }
